@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-space-grotesk: 'Space Grotesk', system-ui, sans-serif;
+  
+  /* Light theme */
+  --brand: 280 70% 55%;
+  --brand-dark: 280 70% 45%;
+  --surface-1: 0 0% 100%;
+  --surface-2: 280 20% 98%;
+  --surface-3: 280 15% 95%;
+  --border: 280 15% 88%;
+  --muted: 280 10% 45%;
+  --foreground: 280 30% 12%;
+  --background: 0 0% 100%;
+}
+
+.dark {
+  /* Dark theme */
+  --brand: 280 80% 65%;
+  --brand-dark: 280 80% 55%;
+  --surface-1: 280 25% 8%;
+  --surface-2: 280 22% 11%;
+  --surface-3: 280 20% 15%;
+  --border: 280 15% 22%;
+  --muted: 280 10% 65%;
+  --foreground: 280 15% 92%;
+  --background: 280 25% 6%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-space-grotesk);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted));
+}
+
+/* Glass effect */
+.glass {
+  background: hsl(var(--surface-1) / 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-dark)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Aurora background */
+.aurora-bg {
+  background: radial-gradient(ellipse at top, hsl(var(--brand) / 0.15), transparent 50%),
+              radial-gradient(ellipse at bottom right, hsl(var(--brand-dark) / 0.1), transparent 50%);
+}
+
+/* Card hover */
+.card-hover {
+  transition: all 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px hsl(var(--brand) / 0.15);
+}
