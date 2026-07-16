@@ -11,13 +11,46 @@ function AccountContent() {
   const { theme, toggleTheme } = useTheme()
   const [plan, setPlan] = useState<'free' | 'pro'>('free')
   const [showUpgrade, setShowUpgrade] = useState(false)
+  const [email, setEmail] = useState('')
+  const [verifying, setVerifying] = useState(false)
+  const [verifyError, setVerifyError] = useState<string | null>(null)
 
+  // On load: if Gumroad redirected back with success, capture email and verify.
   useEffect(() => {
-    const planParam = searchParams.get('plan')
-    if (planParam === 'pro') {
-      setShowUpgrade(true)
+    const success = searchParams.get('gumroad_success')
+    const returnedEmail = searchParams.get('email')
+    if (success === '1' && returnedEmail) {
+      setEmail(returnedEmail)
+      verifySubscription(returnedEmail)
+      router.replace('/account')
     }
-  }, [searchParams])
+  }, [searchParams, router])
+
+  const verifySubscription = async (addr: string) => {
+    setVerifying(true)
+    setVerifyError(null)
+    try {
+      const res = await fetch(`/api/subscription/verify?email=${encodeURIComponent(addr)}`)
+      const data = await res.json()
+      if (data.subscribed) {
+        setPlan('pro')
+        setShowUpgrade(false)
+      } else {
+        setVerifyError('No active Pro subscription found for that email yet. It can take a minute — refresh or contact support.')
+      }
+    } catch {
+      setVerifyError('Verification failed. Please try again.')
+    } finally {
+      setVerifying(false)
+    }
+  }
+
+  const openCheckout = () => {
+    const productId = process.env.NEXT_PUBLIC_GUMROAD_PRODUCT_ID
+    const url = `https://gumroad.com/l/${productId}?wanted=true`
+    const w = window.open(url, '_blank', 'width=900,height=800')
+    if (!w) window.location.href = url
+  }
 
   return (
     <div className="min-h-screen aurora-bg">
@@ -94,10 +127,13 @@ function AccountContent() {
               </p>
               <div className="mt-4 flex items-center gap-2 text-sm text-muted">
                 <Check className="h-4 w-4 text-brand" />
-                <span>Next billing date: August 16, 2026</span>
+                <span>Active via Gumroad · billed monthly</span>
               </div>
               <button
-                onClick={() => setPlan('free')}
+                onClick={() => {
+                  setPlan('free')
+                  setEmail('')
+                }}
                 className="mt-6 w-full rounded-xl border border-border py-3 font-medium transition-colors hover:bg-surface-3"
               >
                 Cancel Subscription
@@ -142,18 +178,22 @@ function AccountContent() {
                 <span className="text-2xl font-bold">$19</span>
               </div>
               <p className="mt-2 text-xs text-muted">
-                Billed monthly. A portion supports the original creators.
+                Billed monthly via Gumroad. A portion supports the original creators.
               </p>
             </div>
             <button
-              onClick={() => {
-                setPlan('pro')
-                setShowUpgrade(false)
-              }}
-              className="mt-6 w-full rounded-xl bg-brand py-3 font-medium text-white transition-all hover:bg-brand-dark"
+              onClick={openCheckout}
+              disabled={verifying}
+              className="mt-6 w-full rounded-xl bg-brand py-3 font-medium text-white transition-all hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 disabled:opacity-50"
             >
-              Subscribe to Pro
+              {verifying ? 'Verifying…' : 'Subscribe with Gumroad'}
             </button>
+            {verifyError && (
+              <p className="mt-3 text-xs text-red-500">{verifyError}</p>
+            )}
+            <p className="mt-3 text-center text-xs text-muted">
+              After paying, you'll be returned here and your Pro access activates automatically.
+            </p>
             <button
               onClick={() => setShowUpgrade(false)}
               className="mt-3 w-full rounded-xl border border-border py-3 font-medium transition-colors hover:bg-surface-3"

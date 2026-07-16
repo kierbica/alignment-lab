@@ -30,6 +30,7 @@ export default function RootLayout({
       </head>
       <body className={spaceGrotesk.variable}>
         <ThemeProvider>{children}</ThemeProvider>
+        <script src="https://assets.gumroad.com/embeds/app.js" data-gumroad-overlay-checkout async />
       </body>
     </html>
   )
